@@ -1,10 +1,9 @@
-# FotoReport — Design system
+# Contrôi — A sua plataforma de controle
 
-Original dashboard identity: professional editorial analytics, not a brand clone. Inspired by the DESIGN.md workflow of https://github.com/VoltAgent/awesome-design-md.
+Identidade visual: amarelo #f4d000, branco #ffffff, fundo #faf9f5, texto #24231d, texto secundário #625f55 e borda #e8e5db. Tipografia sans-serif, números tabulares, controles de 44px, foco visível e movimento reduzido.
 
-- Background #f4f6f3; surface #ffffff; ink #172421; muted #53625c; primary #185c48; header #142b24; border #dce3de.
-- System sans-serif; tabular numerals; large data-led hierarchy; 12px surface radius; 44px minimum control height.
-- Align panel edges. Use one primary action per form, subdued secondary actions, clear Portuguese labels, empty states, responsive grids, visible focus, reduced motion. Avoid ornamental gradients, excessive shadows and generic marketing copy.
-- Never fabricate data. Keep Supabase ownership policies and authentication intact. Counts represent registered deliveries, not verified uploads.
-- Reference and review: https://github.com/Leonxlnx/taste-skill ; https://github.com/vercel-labs/web-interface-guidelines .
-- Browser QA reference: https://github.com/microsoft/playwright-cli . Check desktop and mobile, login, invalid credentials, month change, folder count, record creation/deletion, search, CSV, keyboard and console errors. Do not use production credentials in automated tests.
+Navegação: Visão geral, Novo envio, Registros por data e Análises. Registros agrupados pela data de envio informada, mais recentes primeiro, com detalhes individuais. O sistema armazena contagens, não arquivos de imagem.
+
+Preservar autenticação e políticas de propriedade Supabase. Não fabricar dados. Referências de design e QA: https://github.com/Leonxlnx/taste-skill ; https://github.com/vercel-labs/web-interface-guidelines ; https://github.com/VoltAgent/awesome-design-md ; https://github.com/microsoft/playwright-cli .
+
+Testar navegação, login, registros, filtros, exportação, responsividade e teclado antes de considerar uma publicação validada.
