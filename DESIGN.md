@@ -1,9 +1,19 @@
-# Contrôi — A sua plataforma de controle
+# Contrôi — Design system 4.0
 
-Identidade visual: amarelo #f4d000, branco #ffffff, fundo #faf9f5, texto #24231d, texto secundário #625f55 e borda #e8e5db. Tipografia sans-serif, números tabulares, controles de 44px, foco visível e movimento reduzido.
+## Direction
+Editorial operations dashboard, data-first. No decorative gradients, floating marketing hero, or pill-heavy UI. Original customer logo and camera favicon remain untouched.
 
-Navegação: Visão geral, Novo envio, Registros por data e Análises. Registros agrupados pela data de envio informada, mais recentes primeiro, com detalhes individuais. O sistema armazena contagens, não arquivos de imagem.
+## Tokens
+Canvas #f7f7f5, surface #ffffff, ink #232421, muted #62655e, border #e2e3de, brand #ffc400, chart #e9b500. Dark canvas #161815, surface #20231f, muted #b4b6ad, border #383b36. Yellow marks selected controls and primary actions. Positive #267447, negative #a83b32; values retain signs so color is not the only signal. Manrope 400–800, tabular numerals, 32px page titles, 15px section titles, 12–13px labels. 6–8px radii; flat panels, 1px borders, restrained shadows. Use a consistent 4/8px spacing rhythm.
 
-Preservar autenticação e políticas de propriedade Supabase. Não fabricar dados. Referências de design e QA: https://github.com/Leonxlnx/taste-skill ; https://github.com/vercel-labs/web-interface-guidelines ; https://github.com/VoltAgent/awesome-design-md ; https://github.com/microsoft/playwright-cli .
+## Components
+Integrated sidebar, active indicator, compact metric matrix, real six-month chart, folder distribution, date-grouped records, accessible named month arrows, folder picker with count feedback. One primary action per area. Keep readable focus, labels, reduced motion, native keyboard interactions, and mobile overflow contained. Preserve original authentication, ownership policies, data calculations and CSV/PDF actions. Never display sample numbers as real data.
 
-Testar navegação, login, registros, filtros, exportação, responsividade e teclado antes de considerar uma publicação validada.
+## References consulted
+- Taste Skill: https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md — restraint and visual review; website-specific marketing rules not applied to authenticated dashboard.
+- Vercel: https://github.com/vercel-labs/web-interface-guidelines — accessible names, focus, responsive controls, direct copy.
+- Awesome Design MD: https://github.com/VoltAgent/awesome-design-md — explicit reusable design tokens and component rules.
+- Playwright CLI: https://github.com/microsoft/playwright-cli/blob/main/skills/playwright-cli/SKILL.md — browser QA procedure. CLI not executed in this update; no authenticated end-to-end test claimed.
+
+## QA acceptance
+Check 1440, 1024, 768 and 390px widths in both themes. Verify login, keyboard navigation, month arrows, folder selection, creation, search, detail dialog, deletion confirmation, CSV and PDF. Use mock data for automated tests; do not modify production records. Taste gate and browser validation pending.
