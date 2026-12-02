@@ -24,7 +24,14 @@ const id=String(body.id||"");if(!/^[0-9a-f-]{36}$/i.test(id)||id===user.id||!["a
 const target=check(await db.auth.admin.getUserById(id));if(!target.user)return reply({error:"Usuário não encontrado"},404);
 const existing=check(await db.from("controi_roles").select("role").eq("user_id",id).maybeSingle());if(existing?.role==="owner")return reply({error:"Proprietário protegido"},403);
 if(body.role==="admin")check(await db.from("controi_roles").upsert({user_id:id,role:"admin"}));else check(await db.from("controi_roles").delete().eq("user_id",id).eq("role","admin"));await log("role."+body.role,id);return reply({ok:true});}
-if(action==="logs"){const data=check(await db.from("controi_audit").select("id,created_at,actor,action,target").order("id",{ascending:false}).limit(100));return reply({logs:data});}
+if(action==="logs"){
+const cursor=body.before==null?null:Number(body.before);if(cursor!==null&&(!Number.isSafeInteger(cursor)||cursor<1))return reply({error:"Cursor inválido"},400);
+const filter=String(body.filter||"");const allowed=["photo.insert","photo.delete","user.create","role.admin","role.user","request.create"];if(filter&&!allowed.includes(filter))return reply({error:"Filtro inválido"},400);
+let q=db.from("controi_audit").select("id,created_at,actor,action,target").order("id",{ascending:false}).limit(51);if(cursor!==null)q=q.lt("id",cursor);if(filter)q=q.eq("action",filter);
+const data=check(await q);const logs=data.slice(0,50);
+let countQ=db.from("controi_audit").select("id",{count:"exact",head:true});if(filter)countQ=countQ.eq("action",filter);const countResult=await countQ;check(countResult);
+const actors=[...new Set(logs.map((a:any)=>a.actor).filter(Boolean))];const emails:Record<string,string>={};await Promise.all(actors.map(async(id:any)=>{const r=await db.auth.admin.getUserById(id);if(!r.error&&r.data.user?.email)emails[id]=r.data.user.email}));
+return reply({logs:logs.map((a:any)=>({...a,actor_email:emails[a.actor]||null})),total:countResult.count,next:data.length>50?logs[logs.length-1].id:null});}
 if(action==="requests"){const data=check(await db.from("controi_requests").select("*").order("created_at",{ascending:false}).limit(100));return reply({requests:data});}
 if(action==="request"){const title=String(body.title||"").trim(),description=String(body.description||"").trim();if(!title||title.length>120||!description||description.length>6000)return reply({error:"Preencha título e descrição"},400);const data=check(await db.from("controi_requests").insert({author:user.id,title,description}).select("id").single());await log("request.create",data.id);return reply({ok:true,id:data.id});}
 return reply({error:"Ação inválida"},400);
