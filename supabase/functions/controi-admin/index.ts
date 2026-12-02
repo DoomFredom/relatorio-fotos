@@ -15,6 +15,11 @@ let body;try{body=JSON.parse(raw)}catch{return reply({error:"JSON inválido"},40
 const action=body.action;const scope=["create","role","request"].includes(action)?"write":"read";
 const rate=await db.rpc("controi_rate_check",{p_actor:user.id,p_scope:scope});if(rate.error)return reply({error:"Falha na proteção de acesso"},503);if(!rate.data)return reply({error:"Limite de solicitações. Aguarde um minuto."},429);
 if(action==="me")return reply({role:role?.role||"user"});if(!role)return reply({error:"Acesso restrito"},403);
+let claims;try{const b64=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");claims=JSON.parse(atob(b64.padEnd(Math.ceil(b64.length/4)*4,"=")))}catch{return reply({error:"Sessão inválida"},401)}
+if(claims.sub!==user.id||claims.aal!=="aal2"||!claims.session_id)return reply({error:"A administração exige autenticação em dois fatores."},403);
+const active=await db.rpc("controi_session_check",{p_user:user.id,p_session:claims.session_id,p_admin:true});if(active.error||!active.data)return reply({error:"Sessão administrativa inválida ou encerrada."},403);
+if(action==="sessions"||action==="auth_events"){const offset=Number(body.offset||0);if(!Number.isSafeInteger(offset)||offset<0)return reply({error:"Página inválida"},400);const r=await db.rpc(action==="sessions"?"controi_session_list":"controi_auth_events",{p_limit:51,p_offset:offset});if(r.error)return reply({error:"Consulta indisponível"},500);return reply({items:r.data.slice(0,50),more:r.data.length>50,current:claims.session_id})}
+
 const check=(r:any)=>{if(r.error)throw new Error(r.error.message);return r.data};
 const log=async(action:string,target?:string)=>{check(await db.from("controi_audit").insert({actor:user.id,action,target:target||null}))};
 if(action==="list"){
