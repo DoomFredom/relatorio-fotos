@@ -9,7 +9,12 @@ const token=req.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];if(!t
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const {data:{user},error:authError}=await db.auth.getUser(token);if(authError||!user)return reply({error:"Sessão inválida"},401);
 const {data:role,error:roleErr}=await db.from("controi_roles").select("role").eq("user_id",user.id).maybeSingle();if(roleErr)return reply({error:"Falha ao verificar acesso"},500);
-const body=await req.json();const action=body.action;if(action==="me")return reply({role:role?.role||"user"});if(!role)return reply({error:"Acesso restrito"},403);
+if(!req.headers.get("content-type")?.includes("application/json"))return reply({error:"Formato inválido"},415);
+const raw=await req.text();if(new TextEncoder().encode(raw).length>24000)return reply({error:"Solicitação muito grande"},413);
+let body;try{body=JSON.parse(raw)}catch{return reply({error:"JSON inválido"},400)}if(!body||typeof body!=="object"||Array.isArray(body))return reply({error:"Formato inválido"},400);
+const action=body.action;const scope=["create","role","request"].includes(action)?"write":"read";
+const rate=await db.rpc("controi_rate_check",{p_actor:user.id,p_scope:scope});if(rate.error)return reply({error:"Falha na proteção de acesso"},503);if(!rate.data)return reply({error:"Limite de solicitações. Aguarde um minuto."},429);
+if(action==="me")return reply({role:role?.role||"user"});if(!role)return reply({error:"Acesso restrito"},403);
 const check=(r:any)=>{if(r.error)throw new Error(r.error.message);return r.data};
 const log=async(action:string,target?:string)=>{check(await db.from("controi_audit").insert({actor:user.id,action,target:target||null}))};
 if(action==="list"){
